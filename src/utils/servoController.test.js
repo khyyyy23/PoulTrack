@@ -1,0 +1,7 @@
+﻿import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createServoRequest,servoIsBusy,servoStatusLabel} from './servoController.js'
+test('activation uses the firmware RUN contract and server timestamp',()=>{const stamp={'.sv':'timestamp'};const request=createServoRequest({command:'IDLE',status:'waiting',heartbeatAt:123},'request-1','poultrack_owner',stamp);assert.equal(request.command,'RUN');assert.equal(request.requestId,'request-1');assert.equal(request.status,'pending');assert.equal(request.requestedAt,stamp);assert.equal(request.heartbeatAt,123);assert.equal(request.requestedBy,'poultrack_owner')})
+test('pending and running commands cannot be overwritten',()=>{for(const status of ['pending','running'])assert.equal(createServoRequest({status},'request-2','u',1),undefined)})
+test('completed and errored sequences accept a new activation',()=>{for(const status of ['completed','error']){const request=createServoRequest({status,requestId:'old',error:'old error',completedAt:1},'new','u',2);assert.equal(request.status,'pending');assert.equal(request.requestId,'new');assert.equal(request.error,null);assert.equal(request.completedAt,null)}})
+test('status labels never treat pending as physical completion',()=>{assert(servoIsBusy({status:'pending'}));assert(servoIsBusy({status:'running'}));assert(!servoIsBusy({status:'completed'}));assert(servoStatusLabel('pending').includes('waiting for ESP32'));assert.equal(servoStatusLabel('completed'),'Servo sequence completed')})

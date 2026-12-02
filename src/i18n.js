@@ -1,4 +1,5 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import tagalogPhrases from './translations/tl'
 
 const messages = {
   en: {
@@ -29,7 +30,7 @@ const messages = {
     badgeIoT: 'IoT compost monitoring',
     badgeCertificates: 'Digital certificates',
     tabAutomation: 'Automation',
-    tabResidue: 'Residue Logging',
+    tabResidue: 'Fertilizer Logging',
     tabPickups: 'Pickups & QR',
     tabCooperative: 'Cooperative',
     tabCompost: 'Compost IoT',
@@ -55,7 +56,7 @@ const messages = {
     sending: 'Sending...',
     saving: 'Saving…',
     noNote: 'No note',
-    residueTitle: 'Residue Collection & Waste Logging',
+    residueTitle: 'Fertilizer Logging',
     residueDesc: 'Record waste type, weight, GPS coordinates, and photo links.',
     batchId: 'Batch ID',
     wasteType: 'Waste Type',
@@ -83,14 +84,13 @@ const messages = {
     ph: 'pH',
     saveReading: 'Save reading',
     guidance: 'Guidance',
-    batchReportsTitle: 'Analytics Reports',
+    batchReportsTitle: 'Batch Reports & Digital Certificates',
     batchReportsDesc:
-      'Use live automation analytics to generate exportable reports without batch entry fields.',
+      'Link fertilizer output to source farms and compost logs for market-ready traceability.',
     sourceFarm: 'Source farm',
     outputKg: 'Fertilizer output (kg)',
     certificateId: 'Certificate ID',
     generateReport: 'Generate report',
-    analyticsReportSaved: 'Analytics report generated',
     schedulingTitle: 'Operations Scheduling',
     schedulingDesc: 'Plan feeding cycles, pickups, or compost turning schedules.',
     taskTitle: 'Task title',
@@ -128,14 +128,14 @@ const messages = {
     guidanceOptimal: 'Compost conditions optimal',
     na: 'N/A',
     automationLogs: 'Automation Logs',
-    wasteLogs: 'Waste Logs',
+    wasteLogs: 'Fertilizer Logs',
     pickups: 'Pickups',
     items: 'items',
     recentLogs: 'Recent Logs',
     note: 'Note',
     noLogs: 'No automation logs yet',
     viewPhoto: 'View Photo',
-    noWasteLogs: 'No waste logs yet',
+    noWasteLogs: 'No fertilizer reports yet',
     recentPickups: 'Recent Pickups',
     noPickups: 'No pickups yet',
     recentReadings: 'Recent Readings',
@@ -173,7 +173,7 @@ const messages = {
     badgeIoT: 'IoT compost monitoring',
     badgeCertificates: 'Digital na sertipiko',
     tabAutomation: 'Automation',
-    tabResidue: 'Pag-log ng Residue',
+    tabResidue: 'Pag-log ng Pataba',
     tabPickups: 'Pickups at QR',
     tabCooperative: 'Kooperatiba',
     tabCompost: 'Compost IoT',
@@ -227,14 +227,13 @@ const messages = {
     ph: 'pH',
     saveReading: 'I-save ang reading',
     guidance: 'Gabay',
-    batchReportsTitle: 'Ulat ng Analytics',
+    batchReportsTitle: 'Ulat ng Batch at Digital na Sertipiko',
     batchReportsDesc:
-      'Gumamit ng live analytics ng automation para gumawa ng ma-e-export na ulat nang walang batch entry fields.',
+      'Iugnay ang output ng pataba sa pinagmulan na farm at compost logs para sa traceability.',
     sourceFarm: 'Pinagmulan na farm',
     outputKg: 'Output ng pataba (kg)',
     certificateId: 'Certificate ID',
     generateReport: 'Gumawa ng ulat',
-    analyticsReportSaved: 'Nagawa ang analytics report',
     schedulingTitle: 'Pag-iskedyul ng Operasyon',
     schedulingDesc: 'Magplano ng feeding cycles, pickups, o pag-ikot ng compost.',
     taskTitle: 'Pamagat ng gawain',
@@ -272,14 +271,14 @@ const messages = {
     guidanceOptimal: 'Optimal ang kondisyon ng compost',
     na: 'N/A',
     automationLogs: 'Automation Logs',
-    wasteLogs: 'Waste Logs',
+    wasteLogs: 'Mga Tala ng Pataba',
     pickups: 'Pickups',
     items: 'mga item',
     recentLogs: 'Kamakailang Logs',
     note: 'Tala',
     noLogs: 'Walang automation logs pa',
     viewPhoto: 'Tingnan ang Larawan',
-    noWasteLogs: 'Walang waste logs pa',
+    noWasteLogs: 'Wala pang ulat ng pataba',
     recentPickups: 'Kamakailang Pickups',
     noPickups: 'Walang pickups pa',
     recentReadings: 'Kamakailang Readings',
@@ -291,16 +290,35 @@ const messages = {
   }
 }
 
-const locale = ref('en')
+const storedLocale = () => {
+  try { return typeof localStorage !== 'undefined' && localStorage.getItem('poultrack-language') === 'tl' ? 'tl' : 'en' } catch { return 'en' }
+}
+const locale = ref(storedLocale())
+watch(locale, value => {
+  const language = value === 'tl' ? 'tl' : 'en'
+  if (typeof document !== 'undefined') document.documentElement.lang = language === 'tl' ? 'fil' : 'en'
+  try { if (typeof localStorage !== 'undefined') localStorage.setItem('poultrack-language', language) } catch {}
+}, { immediate: true })
+const tr = value => {
+  if (typeof value !== 'string' || locale.value !== 'tl') return value
+  const phrase = value.trim().replace(/\s+/g, ' ')
+  if (Object.hasOwn(tagalogPhrases, phrase)) return tagalogPhrases[phrase]
+  if (/^\d+ records?$/.test(phrase)) return phrase.replace(/records?$/, 'tala')
+  if (/ kg feed$/.test(phrase)) return phrase.replace(/ kg feed$/, ' kg na pakain')
+  if (/ L water$/.test(phrase)) return phrase.replace(/ L water$/, ' L na tubig')
+  return value
+}
 
-const t = (key) => messages[locale.value]?.[key] ?? key
+const t = (key) => tr(messages[locale.value]?.[key] ?? messages.en[key] ?? key)
 
 const setLocale = (value) => {
-  locale.value = value
+  locale.value = value === 'tl' ? 'tl' : 'en'
 }
 
 export const i18n = {
   locale,
   t,
-  setLocale
+  tr,
+  setLocale,
+  dateLocale: () => locale.value === 'tl' ? 'fil-PH' : 'en-PH'
 }

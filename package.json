@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "demo": "node scripts/runDemo.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:servo-local": "node --test server/localServo.test.js src/utils/servoController.test.js"
   },
   "dependencies": {
     "firebase": "^12.8.0",

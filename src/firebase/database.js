@@ -160,10 +160,13 @@ export const dbService = {
   },
 
   // Subscribe to realtime updates at a path. Returns an unsubscribe function.
-  subscribeToRealtime(path, callback) {
+  subscribeToRealtime(path, callback, onError) {
     try {
       const listener = rtdbOnValue(rtdbRef(rtdb, userPath(path)), (snapshot) => {
         callback(snapshot.val())
+      }, (error) => {
+        console.error(`Error reading realtime path "${path}":`, error)
+        if (onError) onError(error)
       })
       // rtdbOnValue returns an unsubscribe function
       return () => listener()

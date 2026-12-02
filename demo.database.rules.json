@@ -1,0 +1,16 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sensorData": { ".read": "auth != null" },
+    "servoControl": { ".read": "auth != null", ".write": "auth.uid == 'demo-farmer'" },
+    "motorControl": { ".read": "auth != null", ".write": "auth.uid == 'demo-farmer'" },
+    "users": {
+      "$uid": {
+        ".read": "auth.uid == $uid",
+        ".write": "auth.uid == $uid",
+        "activityHistory": { ".indexOn": "occurredAt" }
+      }
+    }
+  }
+}

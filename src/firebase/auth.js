@@ -6,6 +6,7 @@ import {
   updateProfile
 } from 'firebase/auth'
 import { auth } from './config'
+import { messagingService } from './messaging'
 
 export const authService = {
   async signUp(email, password, displayName) {
@@ -22,6 +23,7 @@ export const authService = {
   },
 
   async signOut() {
+    await messagingService.unregisterDevice()
     await signOut(auth)
   },
 

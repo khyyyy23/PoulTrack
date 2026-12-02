@@ -260,6 +260,7 @@ const addWasteLog = async () => {
       const uploadResult = await storageService.uploadWastePhoto(photoFile.value)
       if (!uploadResult.success) {
         showMessage('Upload failed: ' + uploadResult.error, 'error')
+        loading.value = false
         return
       }
       photoUrl = uploadResult.url

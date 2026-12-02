@@ -38,7 +38,6 @@
         <label>{{ i18n.t('taskType') }}</label>
         <select v-model="scheduleForm.type" class="form-input">
           <option value="feeding">{{ i18n.t('feeding') }}</option>
-          <option value="pickup">{{ i18n.t('pickup') }}</option>
           <option value="compost">{{ i18n.t('compostTurning') }}</option>
         </select>
       </div>
@@ -146,7 +145,6 @@ const showMessage = (text, type = 'success') => {
 const getScheduleTypeClass = (type) => ({ feeding: 'status-feeding', pickup: 'status-pickup', compost: 'status-compost' }[type] || 'status-default')
 const taskTypeLabel = (type) => {
   if (type === 'feeding') return i18n.t('feeding')
-  if (type === 'pickup') return i18n.t('pickup')
   if (type === 'compost') return i18n.t('compostTurning')
   return type
 }
